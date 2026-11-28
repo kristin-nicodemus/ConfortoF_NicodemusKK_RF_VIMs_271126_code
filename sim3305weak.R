@@ -1,0 +1,53 @@
+library(mvtnorm) 
+  
+ #generate variables with correct correlation structure 
+
+sigma<-matrix(rep(0.05,1089),nrow=33)
+sigma[row(sigma)==col(sigma)]<-1
+#means are all 0 
+  
+mean<-rep(0,33) 
+  
+i1<-NULL 
+
+finalbias1<-NULL
+finalcover1<-NULL  
+for(i in 1:500){ 
+x1<-rmvnorm(n=2000,mean=mean,sigma=sigma) 
+n<-2000
+v<-67
+dist<-rnorm(n*v)
+x2<-matrix(data=dist,nrow=n,ncol=v)
+x<-cbind(x1,x2)
+  
+#generate error and set coefficients 
+e = rnorm(2000,0,1) 
+  
+b1 = 0.09 
+y = b1*x[,1] + e 
+  
+data<-cbind(y,x) 
+colnames(data)<-c("y","v1","v2","v3","v4","v5","v6","v7","v8","v9","v10","v11","v12","v13","v14","v15","v16","v17","v18","v19","v20","v21","v22","v23","v24","v25","v26","v27","v28","v29","v30","v31","v32","v33","v34","v35","v36","v37","v38","v39","v40","v41","v42","v43","v44","v45","v46","v47","v48","v49","v50","v51","v52","v53","v54","v55","v56","v57","v58","v59","v60","v61","v62","v63","v64","v65","v66","v67","v68","v69","v70","v71","v72","v73","v74","v75","v76","v77","v78","v79","v80","v81","v82","v83","v84","v85","v86","v87","v88","v89","v90","v91","v92","v93","v94","v95","v96","v97","v98","v99","v100")
+  
+write.table(data,paste("weak3305.txt.",i,sep=""),row.names=F, col.names=T, quote=F, append=F) 
+  
+a1<-summary(glm(y[1:1000]~x[1:1000,1])) 
+infx1<-c(a1$coef[2], a1$coef[2]-(1.96*a1$coef[4]),a1$coef[2]+(1.96*a1$coef[4]), a1$coef[8]) 
+#computing the bias: 
+bias1<-0.09-a1$coef[2]  
+finalbias1<-rbind(finalbias1,bias1)
+
+cover1<-as.numeric(infx1[2]<b1 & infx1[3]>b1)
+finalcover1<-rbind(finalcover1,cover1)
+
+i1<-rbind(i1,infx1)
+
+}
+
+table<-cbind(i1,finalbias1,finalcover1)
+
+write.table(table,"weak3305desc.txt",row.names=F,col.names=F,append=F,quote=F)
+
+ 
+q()
+ 
